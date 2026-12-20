@@ -5,9 +5,9 @@
   },
   "id": "jrtv.fin-gui",
   "name": "Fin-gui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "developer": "JRTV",
-  "description": "An iOS Geometry Dash control center with a touch-first interface, live FPS overlay, and customizable themes.",
+  "description": "Native Cocos2d iOS interface foundation for Geometry Dash with touch menu and configurable module panels.",
   "tags": [
     "interface",
     "enhancement",
