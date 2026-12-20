@@ -1,0 +1,28 @@
+name: Build Fin-gui (iOS)
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-ios:
+    name: Build iOS arm64
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build Geode mod
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: iOS
+          sdk: latest
+          cli: latest
+      - name: Upload .geode artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fin-gui-iOS
+          path: build/**/*.geode
+          if-no-files-found: warn
+          retention-days: 14
