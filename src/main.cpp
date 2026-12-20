@@ -1,6 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
-#include <imgui-cocos-with-addons/include.hpp>
+#include <imgui-cocos.hpp>
 #include <chrono>
 
 using namespace geode::prelude;
