@@ -186,6 +186,10 @@ namespace {
 
         ImGui::EndChild();
         ImGui::End();
+        if (!g_menuVisible) {
+            ImGuiCocos::get().setInputMode(ImGuiCocos::InputMode::Default);
+            ImGuiCocos::get().setVisible(false);
+        }
     }
 
     void drawOverlays() {
@@ -212,6 +216,7 @@ namespace {
 
     void openFinGui() {
         g_menuVisible = true;
+        ImGuiCocos::get().setInputMode(ImGuiCocos::InputMode::Blocking);
         ImGuiCocos::get().setVisible(true);
     }
 }
