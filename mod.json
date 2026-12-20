@@ -1,0 +1,20 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "ios": "2.209"
+  },
+  "id": "jrtv.fin-gui",
+  "name": "Fin-gui",
+  "version": "0.1.0",
+  "developer": "JRTV",
+  "description": "An iOS-first Geometry Dash control center with an ImGui interface, configurable overlays, and expandable gameplay tools.",
+  "tags": ["interface", "enhancement", "utility"],
+  "settings": {
+    "menu-hotkey-note": {
+      "type": "string",
+      "name": "Menu access",
+      "description": "Open Fin-gui using the F button added to the main menu.",
+      "default": "Main menu button"
+    }
+  }
+}
