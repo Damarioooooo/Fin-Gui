@@ -5,10 +5,14 @@
   },
   "id": "jrtv.fin-gui",
   "name": "Fin-gui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "developer": "JRTV",
-  "description": "An iOS-first Geometry Dash control center with an ImGui interface, configurable overlays, and expandable gameplay tools.",
-  "tags": ["interface", "enhancement", "utility"],
+  "description": "An iOS Geometry Dash control center with a touch-first interface, live FPS overlay, and customizable themes.",
+  "tags": [
+    "interface",
+    "enhancement",
+    "utility"
+  ],
   "settings": {
     "menu-hotkey-note": {
       "type": "string",
