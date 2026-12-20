@@ -65,98 +65,126 @@ namespace {
     void drawPanel() {
         if (!g_menuVisible) return;
 
-        auto viewport = ImGui::GetMainViewport();
-        ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + 20.f, viewport->WorkPos.y + 20.f), ImGuiCond_FirstUseEver);
-        ImGui::SetNextWindowSize(ImVec2(viewport->WorkSize.x - 40.f, viewport->WorkSize.y - 40.f), ImGuiCond_FirstUseEver);
-        ImGui::Begin("FIN-GUI  /  CONTROL CENTER", &g_menuVisible,
-            ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
+        auto* viewport = ImGui::GetMainViewport();
+        const ImVec2 display = viewport->WorkSize;
+        const float width = display.x * 0.88f;
+        const float height = display.y * 0.84f;
+        ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + (display.x-width)*0.5f,
+                                      viewport->WorkPos.y + (display.y-height)*0.5f), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(width, height), ImGuiCond_Always);
+        ImGui::SetNextWindowBgAlpha(0.985f);
+        ImGui::Begin("##fin_gui_root", &g_menuVisible,
+            ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings |
+            ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
 
-        ImGui::TextColored(ImVec4(0.95f, 0.70f, 0.39f, 1.f), "F");
+        const ImVec2 p = ImGui::GetWindowPos();
+        const float w = ImGui::GetWindowWidth();
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        draw->AddRectFilledMultiColor(
+            p, ImVec2(p.x+w, p.y+5.f),
+            IM_COL32(115,45,190,255), IM_COL32(220,125,55,255),
+            IM_COL32(220,125,55,255), IM_COL32(115,45,190,255));
+
+        ImGui::SetCursorPos(ImVec2(20.f, 17.f));
+        ImGui::TextColored(ImVec4(0.95f,0.70f,0.39f,1.f), "F");
         ImGui::SameLine();
-        ImGui::TextDisabled("GEOMETRY DASH 2.209  •  iOS");
+        ImGui::Text("FIN-GUI");
+        ImGui::SameLine();
+        ImGui::TextDisabled("  /  GEOMETRY DASH 2.2091  /  iOS");
+        ImGui::SameLine(ImGui::GetWindowWidth()-54.f);
+        if (ImGui::Button("X", ImVec2(30.f, 28.f))) g_menuVisible = false;
+        ImGui::SetCursorPosY(58.f);
         ImGui::Separator();
 
-        const char* tabs[] = {"Dashboard", "Player", "TPS", "Visuals", "Icons", "Overlays", "Settings"};
-        for (int i = 0; i < IM_ARRAYSIZE(tabs); ++i) {
-            if (i) ImGui::SameLine();
-            if (ImGui::Selectable(tabs[i], g_tab == i, 0, ImVec2(0, 34))) g_tab = i;
+        const char* names[] = {"Overview", "Player", "Input & TPS", "Visuals", "Icons",
+                               "Overlays", "Practice", "Quality of Life", "Appearance"};
+        const char* descriptions[] = {
+            "Your Geometry Dash control center",
+            "Player behavior and collision tools",
+            "Frame timing and input scheduling",
+            "Level and player visual controls",
+            "Icon appearance and effects",
+            "Live performance and run information",
+            "Practice-mode utilities",
+            "Convenience and interface options",
+            "Personalize the Fin-gui experience"
+        };
+
+        const float bodyHeight = ImGui::GetContentRegionAvail().y;
+        ImGui::BeginChild("##fin_sidebar", ImVec2(156.f, bodyHeight), true);
+        for (int i=0; i<IM_ARRAYSIZE(names); ++i) {
+            if (ImGui::Selectable(names[i], g_tab==i, 0, ImVec2(0.f, 38.f))) g_tab=i;
         }
+        ImGui::Spacing();
         ImGui::Separator();
+        ImGui::TextDisabled("FIN-GUI");
+        ImGui::TextDisabled("iOS  /  arm64");
+        ImGui::EndChild();
+
+        ImGui::SameLine();
+        ImGui::BeginChild("##fin_content", ImVec2(0.f, bodyHeight), false);
+        ImGui::Text("%s", names[g_tab]);
+        ImGui::TextDisabled("%s", descriptions[g_tab]);
+        ImGui::Separator();
+        ImGui::Spacing();
 
         if (g_tab == 0) {
-            ImGui::Text("Welcome to Fin-gui");
-            ImGui::TextWrapped("A touch-first control center. Features will be enabled here as each gameplay system is implemented and tested.");
+            ImGui::Text("Welcome back.");
+            ImGui::TextWrapped("Fin-gui is being rebuilt around real, tested systems. This build only exposes controls that currently work; unfinished gameplay modules will not be presented as functional cheats.");
             ImGui::Spacing();
-            ImGui::Text("Build status");
-            ImGui::BulletText("ImGui interface: active");
-            ImGui::BulletText("Persistent preferences: active");
-            ImGui::BulletText("FPS / CPS overlay counters: active");
-            ImGui::BulletText("Gameplay modules: staged for implementation");
-        } else if (g_tab == 1) {
-            ImGui::Text("PLAYER TOOLS");
-            drawToggle("No Clip", "player-noclip");
-            drawToggle("Safe Mode No Clip", "player-noclip-safe");
-            drawToggle("Auto Collect Coins", "player-auto-coins");
-            drawToggle("Instant Complete", "player-insta-complete");
-            drawToggle("Practice Assist", "player-practice-assist");
-            ImGui::TextDisabled("Gameplay switches are UI preferences until their hooks are implemented.");
-        } else if (g_tab == 2) {
-            ImGui::Text("TIMING & TPS");
-            drawToggle("TPS Bypass", "tps-bypass");
-            drawToggle("Click Between Frames", "click-between-frames");
-            drawToggle("Frame-step input queue", "frame-step-queue");
-            int tps = (int)Mod::get()->getSavedValue<int64_t>("target-tps", 240);
-            if (ImGui::SliderInt("Target TPS", &tps, 60, 1000)) Mod::get()->setSavedValue("target-tps", (int64_t)tps);
-            ImGui::TextDisabled("Input scheduling and TPS hooks are not active in this foundation build.");
-        } else if (g_tab == 3) {
-            ImGui::Text("VISUALS");
-            drawToggle("Player trail", "visual-player-trail");
-            drawToggle("Hitbox display", "visual-hitboxes");
-            drawToggle("Trajectory preview", "visual-trajectory");
-            drawToggle("Death effect", "visual-death-effect");
-            drawToggle("Hide particles", "visual-hide-particles");
-        } else if (g_tab == 4) {
-            ImGui::Text("ICON TOOLS");
-            drawToggle("Icon glow", "icon-glow");
-            drawToggle("Icon trail", "icon-trail");
-            drawToggle("Pulse effect", "icon-pulse");
-            drawToggle("Rainbow icon", "icon-rainbow");
-            drawToggle("Custom icon colors", "icon-custom-colors");
+            ImGui::BeginChild("##status_card", ImVec2(0.f, 105.f), true);
+            ImGui::TextColored(ImVec4(0.95f,0.70f,0.39f,1.f), "CURRENT BUILD");
+            ImGui::BulletText("Touch-friendly interface");
+            ImGui::BulletText("Saved preferences and accent customization");
+            ImGui::BulletText("Live FPS display");
+            ImGui::EndChild();
+            ImGui::Spacing();
+            ImGui::Text("MODULE ROADMAP");
+            ImGui::BulletText("Input scheduling / built-in Click Between Frames");
+            ImGui::BulletText("Player and practice systems");
+            ImGui::BulletText("Visual, icon and run-stat modules");
         } else if (g_tab == 5) {
-            ImGui::Text("OVERLAYS");
-            drawToggle("Show FPS", "overlay-fps", true);
-            drawToggle("Show CPS", "overlay-cps", true);
-            drawToggle("Show best run", "overlay-best-run");
-            drawToggle("Show progress", "overlay-progress");
-            drawToggle("Show attempts", "overlay-attempts");
-            drawToggle("Show session timer", "overlay-session-time");
-            ImGui::TextDisabled("FPS and CPS are live. Other overlay data sources are planned.");
-        } else if (g_tab == 6) {
-            ImGui::Text("APPEARANCE");
+            ImGui::Text("LIVE OVERLAYS");
+            drawToggle("Show FPS counter", "overlay-fps", true);
+            ImGui::TextDisabled("FPS reads the active ImGui frame rate. Gameplay CPS and run statistics are not advertised until connected to the game's input and level state.");
+        } else if (g_tab == 8) {
+            ImGui::Text("ACCENT PRESET");
             static int palette = 0;
-            const char* palettes[] = {"Gothic gold", "Crimson", "Emerald", "Ice", "Monochrome"};
-            if (ImGui::Combo("Accent preset", &palette, palettes, IM_ARRAYSIZE(palettes))) {
-                ImVec4 accent[] = {
-                    {0.95f,0.68f,0.35f,1.f}, {0.92f,0.24f,0.28f,1.f},
-                    {0.25f,0.82f,0.48f,1.f}, {0.30f,0.72f,0.95f,1.f},
-                    {0.82f,0.82f,0.82f,1.f}
-                };
-                auto& colors = ImGui::GetStyle().Colors;
-                colors[ImGuiCol_CheckMark] = accent[palette];
-                colors[ImGuiCol_SliderGrab] = accent[palette];
-                colors[ImGuiCol_HeaderHovered] = ImVec4(accent[palette].x, accent[palette].y, accent[palette].z, 0.45f);
+            const char* palettes[] = {"Gothic gold", "Violet", "Crimson", "Emerald", "Ice", "Monochrome"};
+            if (ImGui::Combo("Color theme", &palette, palettes, IM_ARRAYSIZE(palettes))) {
+                Mod::get()->setSavedValue("ui-palette", (int64_t)palette);
             }
-            static float custom[4] = {0.95f, 0.68f, 0.35f, 1.f};
-            if (ImGui::ColorEdit4("Custom accent", custom)) {
-                auto col = ImVec4(custom[0], custom[1], custom[2], custom[3]);
-                ImGui::GetStyle().Colors[ImGuiCol_CheckMark] = col;
-                ImGui::GetStyle().Colors[ImGuiCol_SliderGrab] = col;
+            ImVec4 accents[] = {
+                {0.95f,0.68f,0.35f,1.f}, {0.68f,0.35f,0.95f,1.f},
+                {0.92f,0.24f,0.28f,1.f}, {0.25f,0.82f,0.48f,1.f},
+                {0.30f,0.72f,0.95f,1.f}, {0.82f,0.82f,0.82f,1.f}
+            };
+            auto accent = accents[palette];
+            auto& colors = ImGui::GetStyle().Colors;
+            colors[ImGuiCol_CheckMark] = accent;
+            colors[ImGuiCol_SliderGrab] = accent;
+            colors[ImGuiCol_ButtonHovered] = ImVec4(accent.x,accent.y,accent.z,0.55f);
+            ImGui::Spacing();
+            ImGui::Text("CUSTOM ACCENT");
+            static float custom[4] = {0.95f,0.68f,0.35f,1.f};
+            if (ImGui::ColorEdit4("Accent color", custom)) {
+                auto col=ImVec4(custom[0],custom[1],custom[2],custom[3]);
+                colors[ImGuiCol_CheckMark]=col;
+                colors[ImGuiCol_SliderGrab]=col;
+                colors[ImGuiCol_ButtonHovered]=ImVec4(col.x,col.y,col.z,0.55f);
             }
-            drawToggle("Compact layout", "ui-compact");
-            drawToggle("Show menu watermark", "ui-watermark", true);
-            ImGui::TextDisabled("Gradient accent editor is queued for the next UI pass.");
+            ImGui::Spacing();
+            drawToggle("Show FPS overlay", "overlay-fps", true);
+            drawToggle("Compact spacing", "ui-compact");
+        } else {
+            ImGui::BeginChild("##module_notice", ImVec2(0.f, 112.f), true);
+            ImGui::TextColored(ImVec4(0.95f,0.70f,0.39f,1.f), "MODULE IN DEVELOPMENT");
+            ImGui::TextWrapped("This section is reserved for implemented features. Controls will appear here only when their underlying Geometry Dash hooks are in place and tested on iOS.");
+            ImGui::EndChild();
+            ImGui::TextDisabled("No inactive placeholder switches are shown.");
         }
 
+        ImGui::EndChild();
         ImGui::End();
     }
 
