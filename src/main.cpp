@@ -60,7 +60,7 @@ namespace {
 
             auto closeLabel = CCLabelBMFont::create("X", "bigFont.fnt");
             closeLabel->setScale(.55f);
-            auto close = CCMenuItemLabel::create(closeLabel, this, menu_selector(FinGuiPanel::onClose));
+            auto close = CCMenuItemSpriteExtra::create(closeLabel, this, menu_selector(FinGuiPanel::onClose));
             auto closeMenu = CCMenu::createWithItem(close);
             closeMenu->setPosition({size.width-25.f, size.height-27.f});
             panel->addChild(closeMenu, 5);
@@ -77,7 +77,7 @@ namespace {
             for (int i=0;i<8;i++) {
                 auto label = CCLabelBMFont::create(tabs[i], "bigFont.fnt");
                 label->setScale(.38f);
-                auto item = CCMenuItemLabel::create(label, this, menu_selector(FinGuiPanel::onTab));
+                auto item = CCMenuItemSpriteExtra::create(label, this, menu_selector(FinGuiPanel::onTab));
                 item->setTag(i);
                 item->setPosition({62.f + (i%4)*105.f, navY - (i/4)*37.f});
                 nav->addChild(item);
@@ -161,7 +161,7 @@ namespace {
                     if (idx==3) labelText += Mod::get()->getSettingValue<bool>("click-on-steps") ? " [ON]" : " [OFF]";
                     if (idx==4) labelText += Mod::get()->getSettingValue<bool>("safe-mode") ? " [ON]" : " [OFF]";
                     auto text=CCLabelBMFont::create(labelText.c_str(),"bigFont.fnt"); text->setScale(.38f);
-                    auto item=CCMenuItemLabel::create(text,this,menu_selector(FinGuiPanel::onToggle));
+                    auto item=CCMenuItemSpriteExtra::create(text,this,menu_selector(FinGuiPanel::onToggle));
                     item->setTag(idx); item->setPosition({win.width*.43f,win.height-270.f-i*42.f});
                     menu->addChild(item);
                 }
