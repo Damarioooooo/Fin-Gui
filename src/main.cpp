@@ -101,16 +101,23 @@ namespace {
         void onToggle(CCObject* sender) {
             auto item = static_cast<CCNode*>(sender);
             auto tag = item->getTag();
-            const char* keys[] = {"overlay-fps", "overlay-cps", "cbf-enabled", "cbf-click-steps", "cbf-late-cutoff", "tps-enabled"};
-            if (tag >= 0 && tag < 6) {
-                setSetting(keys[tag], !setting(keys[tag], false));
-                auto scene = CCDirector::sharedDirector()->getRunningScene();
-                if (scene) {
-                    auto old = scene->getChildByTag(98231);
-                    if (old) { old->removeFromParentAndCleanup(true); }
-                    auto replacement = FinGuiPanel::create();
-                    if (replacement) { replacement->setTag(98231); scene->addChild(replacement, 9999); g_panel = replacement; }
-                }
+            if (tag == 2) {
+                // The upstream CBF engine reads this Geode setting live.
+                Mod::get()->setSettingValue("soft-toggle", !Mod::get()->getSettingValue<bool>("soft-toggle"));
+            } else if (tag == 3) {
+                Mod::get()->setSettingValue("click-on-steps", !Mod::get()->getSettingValue<bool>("click-on-steps"));
+            } else if (tag == 4) {
+                Mod::get()->setSettingValue("safe-mode", !Mod::get()->getSettingValue<bool>("safe-mode"));
+            } else if (tag == 5) {
+                // Physics bypass in the upstream implementation is Windows-only.
+                Notification::create("Physics Bypass is not implemented for iOS", NotificationIcon::Warning)->show();
+            }
+            auto scene = CCDirector::sharedDirector()->getRunningScene();
+            if (scene) {
+                auto old = scene->getChildByTag(98231);
+                if (old) old->removeFromParentAndCleanup(true);
+                auto replacement = FinGuiPanel::create();
+                if (replacement) { replacement->setTag(98231); scene->addChild(replacement, 9999); g_panel = replacement; }
             }
         }
 
@@ -144,18 +151,21 @@ namespace {
             desc->setPosition({22.f,win.height-211.f}); content->addChild(desc);
 
             if (g_activeTab==2 || g_activeTab==3 || g_activeTab==7) {
-                const char* labels[]={"FPS overlay","CPS overlay","CBF enabled","Click on steps (vanilla CBS)","Late input cutoff","TPS / physics bypass"};
-                const int indices[] = {0,1,2,3,4,5};
+                const char* labels[]={"FPS overlay","CPS overlay","CBF enabled","Click on Steps (vanilla 240 TPS)","CBF Safe Mode","Physics Bypass (iOS unsupported)"};
                 const int count = g_activeTab==2 ? 3 : (g_activeTab==3 ? 1 : 2);
                 auto menu=CCMenu::create(); menu->setPosition({0,0}); content->addChild(menu);
                 for (int i=0;i<count;i++) {
                     int idx = g_activeTab==2 ? i+2 : (g_activeTab==3 ? 5 : i);
-                    auto text=CCLabelBMFont::create(labels[idx],"bigFont.fnt"); text->setScale(.38f);
+                    std::string labelText = labels[idx];
+                    if (idx==2) labelText += Mod::get()->getSettingValue<bool>("soft-toggle") ? " [OFF]" : " [ON]";
+                    if (idx==3) labelText += Mod::get()->getSettingValue<bool>("click-on-steps") ? " [ON]" : " [OFF]";
+                    if (idx==4) labelText += Mod::get()->getSettingValue<bool>("safe-mode") ? " [ON]" : " [OFF]";
+                    auto text=CCLabelBMFont::create(labelText.c_str(),"bigFont.fnt"); text->setScale(.38f);
                     auto item=CCMenuItemLabel::create(text,this,menu_selector(FinGuiPanel::onToggle));
                     item->setTag(idx); item->setPosition({win.width*.43f,win.height-270.f-i*42.f});
                     menu->addChild(item);
                 }
-                auto note=CCLabelBMFont::create("These switches are configuration placeholders until their game hooks are implemented.","chatFont.fnt");
+                auto note=CCLabelBMFont::create("CBF input scheduling is active on iOS. Physics Bypass is Windows-only in the upstream engine and does not run on iOS.","chatFont.fnt");
                 note->setAnchorPoint({0,1}); note->setWidth(win.width-48.f); note->setScale(.34f);
                 note->setPosition({22.f,win.height-430.f}); content->addChild(note);
             }
