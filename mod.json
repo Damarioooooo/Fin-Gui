@@ -19,6 +19,39 @@
       "name": "Menu access",
       "description": "Open Fin-gui using the F button added to the main menu.",
       "default": "Main menu button"
+    },
+    "soft-toggle": {
+      "name": "Disable CBF",
+      "description": "Temporarily disables Click Between Frames without restarting the game.",
+      "type": "bool",
+      "default": false
+    },
+    "safe-mode": {
+      "name": "CBF Safe Mode",
+      "description": "Prevents progress/stat submissions for rated levels while CBF is active.",
+      "type": "bool",
+      "default": false
+    },
+    "click-on-steps": {
+      "name": "CBF Click on Steps mode",
+      "description": "Uses vanilla 240 TPS step precision instead of between-frame input scheduling.",
+      "type": "bool",
+      "default": false
+    },
+    "physics-bypass": {
+      "name": "Physics Bypass (unsupported on iOS)",
+      "description": "This upstream CBF implementation only provides Physics Bypass on Windows. This setting is retained for cross-platform compatibility and has no effect on iOS.",
+      "type": "bool",
+      "default": false
+    },
+    "bypass-mode": {
+      "name": "Physics Bypass Mode",
+      "type": "string",
+      "one-of": [
+        "2.2",
+        "2.1"
+      ],
+      "default": "2.2"
     }
   }
 }
